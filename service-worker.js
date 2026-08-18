@@ -12,3 +12,5 @@ self.addEventListener("fetch", (e) => {
     caches.match(e.request).then((res) => res || fetch(e.request))
   );
 });
+// Cambia 'mantenimiento-v1' por 'mantenimiento-v2', 'mantenimiento-v3', etc.
+const CACHE_NAME = "mantenimiento-v2";
