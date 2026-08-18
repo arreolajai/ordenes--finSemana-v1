@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d6b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mantenimiento">
+  <title>Mantenimiento Orden de Trabajo y de Fin de Semana</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #0b3d6b;
+      --primary-dark: #072a4a;
+      --accent-gg: #075f7b;
+      --accent-gimsa: #008f4c;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1f2a37;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* NAVEGACIÓN Y ENCABEZADO */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .hidden { display: none !important; }
+
+    /* TARJETAS Y CONTENEDORES */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      text-align: center;
+      padding: 24px 16px;
+      background: #ffffff;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 8px 0 4px; font-size: 22px; color: var(--primary); }
+    .hero p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    /* LANZADOR GLOBAL */
+    .launcher-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) { .launcher-grid { grid-template-columns: 1fr 1fr; } }
+    .module-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .module-card.gg { border-top: 6px solid var(--accent-gg); }
+    .module-card.gimsa { border-top: 6px solid var(--accent-gimsa); }
+    .module-card .icon { font-size: 44px; margin-bottom: 12px; }
+    .module-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--primary); }
+    .module-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+    /* FORMULARIOS Y CONTROLES */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 10px 0 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fdfdfd;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) {
+      .grid2 { grid-template-columns: 1fr 1fr; }
+      .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    /* BOTONES */
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gg { background: var(--accent-gg); color: #fff; }
+    .btn-gimsa { background: var(--accent-gimsa); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: var(--text); }
+    .btn-add { background: #e0f2fe; color: #0369a1; border: 1px dashed #0284c7; width: 100%; margin-top: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .actions .btn { flex: 1; min-width: 120px; }
+
+    /* FOTOGRAFÍAS */
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 8px; }
+    .photo-box {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: #f1f5f9;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-box .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(220, 38, 38, 0.85);
+      color: #fff;
+      border: 0;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* ITEMS DINÁMICOS */
+    .dynamic-item {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      position: relative;
+    }
+    .dynamic-item .remove-item {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #fee2e2;
+      color: var(--danger);
+      border: 0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* HISTORIAL & ETIQUETAS */
+    .history-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      margin-right: 6px;
+    }
+    .badge-critico { background: var(--danger); }
+    .badge-alta { background: var(--warning); }
+    .badge-baja { background: var(--success); }
+    .badge-type { background: var(--primary); }
+
+    /* MODAL COMPARTIR */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .share-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: bold;
+      background: #f8fafc;
+    }
+    .share-card:hover { border-color: var(--primary); background: #fff; }
+
+    /* NOTIFICACIÓN TOAST */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 300;
+      transition: transform 0.3s ease;
+      font-weight: 600;
+      font-size: 13px;
+      max-width: 90%;
+      text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER GLOBAL CON NAVEGACIÓN DUAL Y ACCIONES PWA -->
+  <header>
+    <div class="header-top">
+      <div class="brand-title" id="headerAppTitle">🛠️ Sistema Unificado de Mantenimiento</div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="btnGlobalHome" onclick="goGlobalHome()">🏠 Menú Principal</button>
+      <button class="nav-btn hidden" id="btnModuleHome" onclick="goModuleHome()">⬅️ Menú del Módulo</button>
+      <button class="nav-btn hidden" id="btnInstallPWA" onclick="promptInstall()">📲 Instalar App</button>
+      <button class="nav-btn" onclick="shareApp()">🔗 Compartir App</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================================= -->
+    <!-- 🚀 LANZADOR GLOBAL (MENÚ PRINCIPAL)                               -->
+    <!-- ================================================================= -->
+    <section id="vGlobalLauncher">
+      <div class="hero card">
+        <h1>Centro Unificado de Reportes</h1>
+        <p>Selecciona el módulo de trabajo o gestiona la base de datos completa.</p>
+      </div>
+
+      <div class="launcher-grid">
+        <div class="module-card gg" onclick="openModule('mod1')">
+          <div class="icon">⚙️</div>
+          <h2>Mantenimiento General GG</h2>
+          <p>Registro de fallas, inspecciones multimedia (fotos/cámara/galería) y órdenes de trabajo.</p>
+        </div>
+
+        <div class="module-card gimsa" onclick="openModule('mod2')">
+          <div class="icon">📋</div>
+          <h2>Guardia Fin de Semana GIMSA</h2>
+          <p>Reportes de guardia estructurados, control de actividades, horas-hombre y personal de fin de semana.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3>💾 Respaldos Globales de la Aplicación</h3>
+        <p style="font-size: 13px; color: var(--text-muted);">
+          Exporta o restaura la base de datos completa que contiene la información de ambos módulos.
+        </p>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="exportGlobalBackup()">⬇️ Exportar Respaldo Global (.json)</button>
+          <label class="btn btn-ghost" style="cursor:pointer">
+            ⬆️ Importar Respaldo Global
+            <input type="file" accept="application/json" id="importGlobalFile" hidden onchange="importGlobalBackup(event)">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 📌 MÓDULO 1: MANTENIMIENTO GENERAL Y FALLAS (GG)                  -->
+    <!-- ================================================================= -->
+    <div id="mod1_wrapper" class="hidden">
+      <section id="vMod1_home">
+        <div class="hero card">
+          <span class="badge badge-type">MÓDULO GG</span>
+          <h1>Registro de Fallas e Incidencias</h1>
+          <p>Gestión de mantenimiento general y captura de evidencias.</p>
+          <div class="actions" style="margin-top:14px;">
+            <button class="btn btn-gg" onclick="m1_newReport()">＋ Nuevo Registro</button>
+            <button class="btn btn-ghost" onclick="m1_showHistory()">Ver Historial</button>
+            <button class="btn btn-ghost" onclick="showView('vMod1_settings')">⚙️ Ajustes</button>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="card" style="text-align:center;">
+            <div style="font-size:12px; color:var(--text-muted);">Total Reportes</div>
+            <div id="m1_metricTotal" style="font-size:24px; font-weight:bold; color:var(--primary);">0</div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div style="font-size:12px; color:var(--text-muted);">Pendientes / En Proceso</div>
+            <div id="m1_metricOpen" style="font-size:24px; font-weight:bold; color:var(--warning);">0</div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div style="font-size:12px; color:var(--text-muted);">Críticos</div>
+            <div id="m1_metricCritical" style="font-size:24px; font-weight:bold; color:var(--danger);">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="vMod1_form" class="hidden">
+        <div class="card">
+          <h2 id="m1_formTitle">Nuevo Registro de Falla</h2>
+          <div class="grid2">
+            <div>
+              <label>Tipo de Reporte</label>
+              <select id="m1_tipo">
+                <option>Mantenimiento Correctivo</option>
+                <option>Mantenimiento Predictivo</option>
+                <option>Seguridad</option>
+                <option>Calidad</option>
+                <option>Reparaciones</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div>
+              <label>Prioridad</label>
+              <select id="m1_prioridad">
+                <option>Crítico</option>
+                <option selected>Alta</option>
+                <option>Baja</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Descripción del Hallazgo / Falla *</label>
+          <textarea id="m1_hallazgo" placeholder="Describe detalladamente la falla o necesidad"></textarea>
+
+          <div class="grid2">
+            <div><label>Ubicación *</label><input id="m1_ubicacion" placeholder="Ej. Línea 2 / Planta Alta"></div>
+            <div>
+              <label>Quien ejecuta</label>
+              <select id="m1_ejecuta">
+                <option>Mantenimiento</option>
+                <option>Edificios</option>
+                <option>Calidad</option>
+                <option>Seguridad</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div><label>Fecha Programada *</label><input type="date" id="m1_fecha"></div>
+            <div>
+              <label>Estado</label>
+              <select id="m1_estado">
+                <option>Nuevo</option>
+                <option>Asignado</option>
+                <option>En proceso</option>
+                <option>Terminado</option>
+                <option>Cancelado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📷 Evidencia Fotográfica</h3>
+          <p style="font-size:12px; color:var(--text-muted);">Toma fotografías con la cámara o selecciónalas de la galería.</p>
+          
+          <div class="actions">
+            <label class="btn btn-ghost" style="cursor:pointer">
+              📸 Tomar con Cámara
+              <input type="file" accept="image/*" capture="environment" hidden onchange="m1_handlePhoto(this)">
+            </label>
+            <label class="btn btn-ghost" style="cursor:pointer">
+              🖼️ Buscar en Galería
+              <input type="file" accept="image/*" hidden onchange="m1_handlePhoto(this)">
+            </label>
+          </div>
+          <div id="m1_photoGrid" class="photo-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>👤 Datos del Reportante</h3>
+          <div class="grid2">
+            <div><label>Nombre *</label><input id="m1_nombre" placeholder="Nombre completo"></div>
+            <div><label>Teléfono</label><input id="m1_telefono" type="tel"></div>
+            <div><label>Correo</label><input id="m1_correo" type="email"></div>
+            <div>
+              <label>Orden de Trabajo (OT)</label>
+              <input id="m1_ot" disabled style="background:#eef3f5;" value="Auto-generada al guardar">
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:16px;">
+            <button class="btn btn-success" onclick="m1_saveReport()">💾 Guardar Registro</button>
+            <button class="btn btn-ghost" onclick="showView('vMod1_home')">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="vMod1_history" class="hidden">
+        <div class="card">
+          <h2>📂 Historial Mantenimiento GG</h2>
+          <input type="text" id="m1_search" placeholder="🔍 Buscar por hallazgo, ubicación o folio..." oninput="m1_renderHistory()">
+          <div id="m1_historyList" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <section id="vMod1_settings" class="hidden">
+        <div class="card">
+          <h2>⚙️ Configuración Mantenimiento GG</h2>
+          <label>Correo Predeterminado de Envío</label>
+          <input id="m1_cfgCorreo" placeholder="mantenimiento@empresa.com">
+          <div class="actions" style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="m1_saveSettings()">Guardar Ajustes</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 📌 MÓDULO 2: GUARDIA FIN DE SEMANA (GIMSA)                       -->
+    <!-- ================================================================= -->
+    <div id="mod2_wrapper" class="hidden">
+      <section id="vMod2_home">
+        <div class="hero card">
+          <span class="badge badge-type" style="background:var(--accent-gimsa);">MÓDULO GIMSA</span>
+          <h1>Reporte de Fin de Semana</h1>
+          <p>Control de guardias, actividades y horas-hombre trabajadas.</p>
+          <div class="actions" style="margin-top:14px;">
+            <button class="btn btn-gimsa" onclick="m2_newReport()">📝 Crear Nuevo Reporte</button>
+            <button class="btn btn-ghost" onclick="m2_showHistory()">📂 Ver Historial</button>
+            <button class="btn btn-ghost" onclick="showView('vMod2_settings')">⚙️ Configuración</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="vMod2_form" class="hidden">
+        <h2 id="m2_formTitle">📝 Nuevo Reporte de Guardia</h2>
+        <div class="card">
+          <h3>🗓️ Datos Generales</h3>
+          <div class="grid2">
+            <div><label>Fecha del Reporte</label><input type="date" id="m2_fFecha"></div>
+            <div><label>Coordinador Responsable</label><input type="text" id="m2_fCoordinador" placeholder="Nombre del coordinador"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔧 Actividades de Mantenimiento</h3>
+          <div id="m2_actividadesContainer"></div>
+          <button class="btn btn-add" onclick="m2_addActividad()">➕ Agregar Actividad</button>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>👷 Personal Guardia Sábado</h3>
+            <div id="m2_sabadoContainer"></div>
+            <button class="btn btn-add" onclick="m2_addPersona('sabado')">➕ Agregar Personal</button>
+          </div>
+
+          <div class="card">
+            <h3>👷 Personal Guardia Domingo</h3>
+            <div id="m2_domingoContainer"></div>
+            <button class="btn btn-add" onclick="m2_addPersona('domingo')">➕ Agregar Personal</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="actions">
+            <button class="btn btn-ghost" onclick="showView('vMod2_home')">✖ Cancelar</button>
+            <button class="btn btn-success" onclick="m2_saveReport(false)">💾 Guardar</button>
+            <button class="btn btn-gimsa" onclick="m2_saveReport(true)">📄 Guardar y Generar PDF</button>
+            <button class="btn btn-warning" onclick="m2_copyAsNew()">📋 Copiar Como Nuevo</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="vMod2_history" class="hidden">
+        <div class="card">
+          <h2>📂 Historial de Reportes GIMSA</h2>
+          <div class="grid2" style="margin-bottom:12px;">
+            <input type="text" id="m2_search" placeholder="🔍 Buscar por área, coordinador..." oninput="m2_renderHistory()">
+            <select id="m2_filterType" onchange="m2_renderHistory()">
+              <option value="">Todos los tipos</option>
+              <option value="Correctivo">Correctivo</option>
+              <option value="Preventivo">Preventivo</option>
+              <option value="Predictivo">Predictivo</option>
+            </select>
+          </div>
+          <div id="m2_historyList"></div>
+        </div>
+      </section>
+
+      <section id="vMod2_settings" class="hidden">
+        <div class="card">
+          <h2>⚙️ Configuración de Envío GIMSA</h2>
+          <label>Correo Destinatario (Para)</label>
+          <input type="email" id="m2_cfgCorreo" placeholder="reportes@gbrx.com">
+          <label>Correo Copia (CC)</label>
+          <input type="email" id="m2_cfgCorreoCC" placeholder="copia@gbrx.com">
+          <div class="actions" style="margin-top:12px;">
+            <button class="btn btn-gimsa" onclick="m2_saveSettings()">💾 Guardar Ajustes</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE COMPARTICIÓN -->
+  <div id="modalShare" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3 style="margin-top:0;">📤 Compartir Reporte</h3>
+      <p style="font-size:13px; color:var(--text-muted);" id="modalShareSub">Selecciona la vía de envío de tu preferencia.</p>
+      
+      <div class="share-grid">
+        <div class="share-card" onclick="execSharePDF()">
+          <span style="font-size:24px; display:block;">📄</span>
+          Generar / Ver PDF
+        </div>
+        <div class="share-card" onclick="execShareWhatsApp()">
+          <span style="font-size:24px; display:block;">🟢</span>
+          WhatsApp (Texto)
+        </div>
+        <div class="share-card" onclick="execShareEmail()">
+          <span style="font-size:24px; display:block;">✉️</span>
+          Correo Electrónico
+        </div>
+        <div class="share-card" onclick="closeShareModal()">
+          <span style="font-size:24px; display:block;">✕</span>
+          Cerrar
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- LÓGICA DE PROGRAMACIÓN (JAVASCRIPT) -->
+  <script>
+    /* ALMACENAMIENTO */
+    const KEY_M1 = "app_unified_mod1_data";
+    const KEY_M2 = "app_unified_mod2_data";
+    const KEY_CFG = "app_unified_settings";
+
+    let currentModule = null;
+    let currentViewId = 'vGlobalLauncher';
+    let m1_reports = JSON.parse(localStorage.getItem(KEY_M1) || "[]");
+    let m2_reports = JSON.parse(localStorage.getItem(KEY_M2) || "[]");
+    let global_settings = JSON.parse(localStorage.getItem(KEY_CFG) || JSON.stringify({
+      m1_email: "mantenimiento@empresa.com",
+      m2_email: "Reporte-Mantenimiento@gbrx.com",
+      m2_cc: ""
+    }));
+
+    let m1_tempPhotos = [];
+    let activeShareData = null;
+
+    /* PWA & REGISTRO SERVICE WORKER */
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btnInstallPWA");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    function promptInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById("btnInstallPWA").classList.add("hidden");
+        });
+      }
+    }
+
+    function shareApp() {
+      if (navigator.share) {
+        navigator.share({
+          title: "Sistema Unificado de Mantenimiento",
+          text: "Accede a la app de reportes de mantenimiento y guardias.",
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        toast("📋 Enlace de la app copiado al portapapeles");
+      }
+    }
+
+    /* NAVEGACIÓN Y RUTEO */
+    function goGlobalHome() {
+      currentModule = null;
+      document.getElementById("mod1_wrapper").classList.add("hidden");
+      document.getElementById("mod2_wrapper").classList.add("hidden");
+      document.getElementById("vGlobalLauncher").classList.remove("hidden");
+      
+      document.getElementById("btnModuleHome").classList.add("hidden");
+      document.getElementById("headerAppTitle").textContent = "🛠️ Sistema Unificado de Mantenimiento";
+      currentViewId = "vGlobalLauncher";
+      window.scrollTo(0,0);
+    }
+
+    function openModule(mod) {
+      currentModule = mod;
+      document.getElementById("vGlobalLauncher").classList.add("hidden");
+      document.getElementById("btnModuleHome").classList.remove("hidden");
+
+      if (mod === 'mod1') {
+        document.getElementById("mod1_wrapper").classList.remove("hidden");
+        document.getElementById("mod2_wrapper").classList.add("hidden");
+        document.getElementById("headerAppTitle").textContent = "⚙️ Mantenimiento GG";
+        m1_updateMetrics();
+        showView('vMod1_home');
+      } else if (mod === 'mod2') {
+        document.getElementById("mod2_wrapper").classList.remove("hidden");
+        document.getElementById("mod1_wrapper").classList.add("hidden");
+        document.getElementById("headerAppTitle").textContent = "📋 Guardia GIMSA";
+        showView('vMod2_home');
+      }
+    }
+
+    function goModuleHome() {
+      if (currentModule === 'mod1') showView('vMod1_home');
+      else if (currentModule === 'mod2') showView('vMod2_home');
+    }
+
+    function showView(viewId) {
+      currentViewId = viewId;
+      const views = ['vMod1_home', 'vMod1_form', 'vMod1_history', 'vMod1_settings',
+                     'vMod2_home', 'vMod2_form', 'vMod2_history', 'vMod2_settings'];
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove("hidden");
+      window.scrollTo(0,0);
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function esc(s) {
+      return (s == null ? "" : String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* MÓDULO 1: MANTENIMIENTO GG */
+    let m1_editId = null;
+
+    function m1_updateMetrics() {
+      document.getElementById("m1_metricTotal").textContent = m1_reports.length;
+      document.getElementById("m1_metricOpen").textContent = m1_reports.filter(r => r.estado !== "Terminado" && r.estado !== "Cancelado").length;
+      document.getElementById("m1_metricCritical").textContent = m1_reports.filter(r => r.prioridad === "Crítico").length;
+    }
+
+    function m1_newReport() {
+      m1_editId = null;
+      m1_tempPhotos = [];
+      document.getElementById("m1_formTitle").textContent = "Nuevo Registro de Falla";
+      document.getElementById("m1_hallazgo").value = "";
+      document.getElementById("m1_ubicacion").value = "";
+      document.getElementById("m1_nombre").value = "";
+      document.getElementById("m1_telefono").value = "";
+      document.getElementById("m1_correo").value = "";
+      document.getElementById("m1_fecha").value = new Date().toISOString().slice(0,10);
+      document.getElementById("m1_photoGrid").innerHTML = "";
+      showView('vMod1_form');
+    }
+
+    function m1_handlePhoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        m1_tempPhotos.push(e.target.result);
+        m1_renderPhotos();
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
+    function m1_renderPhotos() {
+      const container = document.getElementById("m1_photoGrid");
+      container.innerHTML = m1_tempPhotos.map((src, idx) => `
+        <div class="photo-box">
+          <img src="${src}">
+          <button class="remove-btn" onclick="m1_removePhoto(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function m1_removePhoto(idx) {
+      m1_tempPhotos.splice(idx, 1);
+      m1_renderPhotos();
+    }
+
+    function m1_saveReport() {
+      const hallazgo = document.getElementById("m1_hallazgo").value.trim();
+      const ubicacion = document.getElementById("m1_ubicacion").value.trim();
+      const nombre = document.getElementById("m1_nombre").value.trim();
+
+      if (!hallazgo || !ubicacion || !nombre) {
+        toast("⚠️ Completa los campos obligatorios (*)");
+        return;
+      }
+
+      const otCode = "OT-" + Math.floor(100000 + Math.random() * 900000);
+      const record = {
+        id: m1_editId || Date.now().toString(),
+        ot: otCode,
+        tipo: document.getElementById("m1_tipo").value,
+        prioridad: document.getElementById("m1_prioridad").value,
+        hallazgo: hallazgo,
+        ubicacion: ubicacion,
+        ejecuta: document.getElementById("m1_ejecuta").value,
+        fecha: document.getElementById("m1_fecha").value,
+        estado: document.getElementById("m1_estado").value,
+        nombre: nombre,
+        telefono: document.getElementById("m1_telefono").value,
+        correo: document.getElementById("m1_correo").value,
+        photos: [...m1_tempPhotos],
+        created: new Date().toISOString()
+      };
+
+      if (m1_editId) {
+        const idx = m1_reports.findIndex(r => r.id === m1_editId);
+        if (idx >= 0) m1_reports[idx] = record;
+      } else {
+        m1_reports.unshift(record);
+      }
+
+      localStorage.setItem(KEY_M1, JSON.stringify(m1_reports));
+      toast("✅ Registro guardado en Mantenimiento GG");
+      m1_updateMetrics();
+      showView('vMod1_home');
+    }
+
+    function m1_showHistory() {
+      m1_renderHistory();
+      showView('vMod1_history');
+    }
+
+    function m1_renderHistory() {
+      const q = (document.getElementById("m1_search").value || "").toLowerCase();
+      const container = document.getElementById("m1_historyList");
+      const filtered = m1_reports.filter(r => 
+        r.hallazgo.toLowerCase().includes(q) || 
+        r.ubicacion.toLowerCase().includes(q) || 
+        r.ot.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron registros.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => `
+        <div class="history-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${r.ot} — ${esc(r.ubicacion)}</strong>
+            <span class="badge badge-${r.prioridad.toLowerCase()}">${r.prioridad}</span>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted); margin:4px 0;">
+            ${r.tipo} · ${r.fecha} · Status: <b>${r.estado}</b>
+          </div>
+          <p style="font-size:14px; margin:6px 0;">${esc(r.hallazgo)}</p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="triggerShare('mod1', '${r.id}')">📤 Compartir / PDF</button>
+            <button class="btn btn-danger" onclick="m1_delete('${r.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function m1_delete(id) {
+      if (!confirm("¿Eliminar este registro de Mantenimiento GG?")) return;
+      m1_reports = m1_reports.filter(r => r.id !== id);
+      localStorage.setItem(KEY_M1, JSON.stringify(m1_reports));
+      m1_renderHistory();
+      m1_updateMetrics();
+      toast("🗑️ Registro eliminado");
+    }
+
+    function m1_saveSettings() {
+      global_settings.m1_email = document.getElementById("m1_cfgCorreo").value;
+      localStorage.setItem(KEY_CFG, JSON.stringify(global_settings));
+      toast("✅ Ajustes de Mantenimiento GG guardados");
+    }
+
+    /* MÓDULO 2: GUARDIA GIMSA */
+    let m2_editId = null;
+
+    function m2_newReport() {
+      m2_editId = null;
+      document.getElementById("m2_formTitle").textContent = "📝 Nuevo Reporte de Guardia";
+      document.getElementById("m2_fFecha").value = new Date().toISOString().slice(0,10);
+      document.getElementById("m2_fCoordinador").value = "";
+      document.getElementById("m2_actividadesContainer").innerHTML = "";
+      document.getElementById("m2_sabadoContainer").innerHTML = "";
+      document.getElementById("m2_domingoContainer").innerHTML = "";
+
+      m2_addActividad();
+      m2_addPersona('sabado');
+      m2_addPersona('domingo');
+      showView('vMod2_form');
+    }
+
+    function m2_addActividad(data = {}) {
+      const container = document.getElementById("m2_actividadesContainer");
+      const div = document.createElement("div");
+      div.className = "dynamic-item";
+      div.innerHTML = `
+        <button class="remove-item" onclick="this.parentElement.remove()">✕</button>
+        <div class="grid2">
+          <div>
+            <label>Tipo de Mantenimiento</label>
+            <select class="a-tipo">
+              <option ${data.tipo === 'Correctivo' ? 'selected' : ''}>Correctivo</option>
+              <option ${data.tipo === 'Preventivo' ? 'selected' : ''}>Preventivo</option>
+              <option ${data.tipo === 'Predictivo' ? 'selected' : ''}>Predictivo</option>
+            </select>
+          </div>
+          <div><label>Área / Zona</label><input class="a-area" value="${esc(data.area || '')}" placeholder="Ej. Subestación"></div>
+        </div>
+        <label>Descripción de la Actividad</label>
+        <textarea class="a-desc" placeholder="Describe el trabajo realizado">${esc(data.desc || '')}</textarea>
+        <div class="grid2">
+          <div><label>Horas-Hombre (H.H)</label><input type="number" step="0.5" class="a-tiempo" value="${esc(data.tiempo || '')}" placeholder="Ej. 3.5"></div>
+          <div><label>Foto (opcional)</label><input type="file" accept="image/*" class="a-file" onchange="m2_loadActPhoto(this)"></div>
+        </div>
+        <img class="photo-prev" src="${data.foto || ''}" style="max-width:100px; margin-top:8px; display:${data.foto ? 'block' : 'none'}; border-radius:6px;">
+      `;
+      container.appendChild(div);
+    }
+
+    function m2_loadActPhoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = input.parentElement.parentElement.querySelector(".photo-prev");
+        img.src = e.target.result;
+        img.style.display = "block";
+      };
+      r.readAsDataURL(file);
+    }
+
+    function m2_addPersona(dia, val = "") {
+      const container = document.getElementById(dia === 'sabado' ? "m2_sabadoContainer" : "m2_domingoContainer");
+      const div = document.createElement("div");
+      div.style.display = "flex";
+      div.style.gap = "8px";
+      div.style.marginBottom = "6px";
+      div.innerHTML = `
+        <input class="p-nombre" value="${esc(val)}" placeholder="Nombre del personal">
+        <button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding:4px 10px;">✕</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function m2_readForm() {
+      const acts = [...document.querySelectorAll("#m2_actividadesContainer .dynamic-item")].map(a => {
+        const img = a.querySelector(".photo-prev");
+        return {
+          tipo: a.querySelector(".a-tipo").value,
+          area: a.querySelector(".a-area").value.trim(),
+          desc: a.querySelector(".a-desc").value.trim(),
+          tiempo: a.querySelector(".a-tiempo").value,
+          foto: (img && img.style.display !== 'none') ? img.src : ""
+        };
+      }).filter(a => a.area || a.desc);
+
+      const getPers = id => [...document.querySelectorAll("#" + id + " .p-nombre")].map(i => i.value.trim()).filter(Boolean);
+
+      return {
+        fecha: document.getElementById("m2_fFecha").value,
+        coordinador: document.getElementById("m2_fCoordinador").value.trim(),
+        actividades: acts,
+        sabado: getPers("m2_sabadoContainer"),
+        domingo: getPers("m2_domingoContainer")
+      };
+    }
+
+    function m2_saveReport(genPDF) {
+      const d = m2_readForm();
+      if (d.actividades.length === 0) {
+        toast("⚠️ Agrega al menos una actividad válida");
+        return;
+      }
+
+      const record = {
+        id: m2_editId || Date.now().toString(),
+        ...d,
+        created: new Date().toISOString()
+      };
+
+      if (m2_editId) {
+        const idx = m2_reports.findIndex(r => r.id === m2_editId);
+        if (idx >= 0) m2_reports[idx] = record;
+      } else {
+        m2_reports.unshift(record);
+      }
+
+      localStorage.setItem(KEY_M2, JSON.stringify(m2_reports));
+      toast("✅ Reporte GIMSA guardado con éxito");
+
+      if (genPDF) {
+        triggerShare('mod2', record.id);
+      } else {
+        showView('vMod2_home');
+      }
+    }
+
+    function m2_copyAsNew() {
+      const d = m2_readForm();
+      m2_editId = null;
+      document.getElementById("m2_formTitle").textContent = "📝 Nuevo Reporte (Copia)";
+      toast("📋 Datos copiados. Modifica y guarda el nuevo reporte.");
+    }
+
+    function m2_showHistory() {
+      m2_renderHistory();
+      showView('vMod2_history');
+    }
+
+    function m2_renderHistory() {
+      const q = (document.getElementById("m2_search").value || "").toLowerCase();
+      const container = document.getElementById("m2_historyList");
+      const filtered = m2_reports.filter(r => 
+        r.coordinador.toLowerCase().includes(q) || 
+        r.fecha.includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron reportes.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const totalHH = (r.actividades || []).reduce((acc, a) => acc + (parseFloat(a.tiempo) || 0), 0);
+        return `
+          <div class="history-item" style="border-left-color: var(--accent-gimsa);">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>📅 ${r.fecha}</strong>
+              <span class="badge" style="background:var(--accent-gimsa);">${(r.actividades||[]).length} Act. | ${totalHH} H.H</span>
+            </div>
+            <div style="font-size:13px; color:var(--text-muted); margin:4px 0;">
+              Coordinador: <b>${esc(r.coordinador || 'Sin asignar')}</b>
+            </div>
+            <div class="actions">
+              <button class="btn btn-gimsa" onclick="triggerShare('mod2', '${r.id}')">📤 Compartir / PDF</button>
+              <button class="btn btn-danger" onclick="m2_delete('${r.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function m2_delete(id) {
+      if (!confirm("¿Eliminar este reporte de Guardia GIMSA?")) return;
+      m2_reports = m2_reports.filter(r => r.id !== id);
+      localStorage.setItem(KEY_M2, JSON.stringify(m2_reports));
+      m2_renderHistory();
+      toast("🗑️ Reporte eliminado");
+    }
+
+    function m2_saveSettings() {
+      global_settings.m2_email = document.getElementById("m2_cfgCorreo").value;
+      global_settings.m2_cc = document.getElementById("m2_cfgCorreoCC").value;
+      localStorage.setItem(KEY_CFG, JSON.stringify(global_settings));
+      toast("✅ Ajustes de Guardia GIMSA guardados");
+    }
+
+    /* COMPARTICIÓN Y GENERACIÓN PDF */
+    function triggerShare(mod, recordId) {
+      if (mod === 'mod1') {
+        const r = m1_reports.find(item => item.id === recordId);
+        if (!r) return;
+        activeShareData = { mod: 'mod1', data: r };
+        document.getElementById("modalShareSub").textContent = `Mantenimiento GG - ${r.ot} (${r.ubicacion})`;
+      } else {
+        const r = m2_reports.find(item => item.id === recordId);
+        if (!r) return;
+        activeShareData = { mod: 'mod2', data: r };
+        document.getElementById("modalShareSub").textContent = `Guardia GIMSA - Reporte ${r.fecha}`;
+      }
+      document.getElementById("modalShare").classList.remove("hidden");
+    }
+
+    function closeShareModal() {
+      document.getElementById("modalShare").classList.add("hidden");
+    }
+
+    function execSharePDF() {
+      if (!activeShareData) return;
+      const win = window.open("", "_blank");
+      if (!win) { toast("⚠️ Habilita las ventanas emergentes"); return; }
+
+      let htmlContent = "";
+
+      if (activeShareData.mod === 'mod1') {
+        const d = activeShareData.data;
+        const photosHTML = (d.photos || []).map(p => `<img src="${p}" style="max-width:200px; margin:5px; border-radius:6px; border:1px solid #ccc;">`).join("");
+        
+        htmlContent = `
+          <!DOCTYPE html><html><head><title>Reporte ${d.ot}</title>
+          <style>
+            body{ font-family:Arial, sans-serif; padding:20px; color:#1f2a37; }
+            .header{ background:#075f7b; color:#fff; padding:15px; border-radius:8px; }
+            table{ width:100%; border-collapse:collapse; margin-top:15px; }
+            td, th{ border:1px solid #cbd5e1; padding:8px; text-align:left; font-size:13px; }
+            th{ background:#f1f5f9; }
+          </style></head><body>
+            <div class="header">
+              <h2 style="margin:0;">Reporte de Falla / Mantenimiento GG</h2>
+              <div>Orden de Trabajo: <b>${d.ot}</b> | Prioridad: ${d.prioridad}</div>
+            </div>
+            <table>
+              <tr><th>Ubicación</th><td>${esc(d.ubicacion)}</td><th>Fecha</th><td>${d.fecha}</td></tr>
+              <tr><th>Tipo</th><td>${d.tipo}</td><th>Estado</th><td>${d.estado}</td></tr>
+              <tr><th>Reportante</th><td>${esc(d.nombre)} (${d.telefono || 'N/A'})</td><th>Ejecuta</th><td>${d.ejecuta}</td></tr>
+            </table>
+            <h3>Descripción del Hallazgo</h3>
+            <p style="background:#f8fafc; padding:12px; border-radius:6px; border:1px solid #e2e8f0;">${esc(d.hallazgo)}</p>
+            <h3>Evidencia Fotográfica</h3>
+            <div>${photosHTML || '<i>Sin fotografías anexadas</i>'}</div>
+            <script>window.onload = function(){ window.print(); }<\/script>
+          </body></html>
+        `;
+      } else {
+        const d = activeShareData.data;
+        const actsHTML = (d.actividades || []).map((a, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td><b>${a.tipo}</b></td>
+            <td>${esc(a.area)}</td>
+            <td>${esc(a.desc)}</td>
+            <td>${a.tiempo || '0'} H.H</td>
+          </tr>
+        `).join("");
+
+        htmlContent = `
+          <!DOCTYPE html><html><head><title>Reporte Guardia ${d.fecha}</title>
+          <style>
+            body{ font-family:Arial, sans-serif; padding:20px; color:#1f2a37; }
+            .header{ background:#008f4c; color:#fff; padding:15px; border-radius:8px; }
+            table{ width:100%; border-collapse:collapse; margin-top:15px; font-size:13px; }
+            td, th{ border:1px solid #cbd5e1; padding:8px; }
+            th{ background:#f1f5f9; text-align:left; }
+          </style></head><body>
+            <div class="header">
+              <h2 style="margin:0;">Greenbrier GIMSA — Reporte de Guardia</h2>
+              <div>Fecha: <b>${d.fecha}</b> | Coordinador: <b>${esc(d.coordinador)}</b></div>
+            </div>
+            <h3>Actividades Ejecutadas</h3>
+            <table>
+              <thead><tr><th>#</th><th>Tipo</th><th>Área</th><th>Descripción</th><th>Tiempo</th></tr></thead>
+              <tbody>${actsHTML}</tbody>
+            </table>
+            <div style="display:flex; gap:20px; margin-top:20px;">
+              <div><b>Guardia Sábado:</b><br>${(d.sabado||[]).join("<br>") || 'Sin registro'}</div>
+              <div><b>Guardia Domingo:</b><br>${(d.domingo||[]).join("<br>") || 'Sin registro'}</div>
+            </div>
+            <script>window.onload = function(){ window.print(); }<\/script>
+          </body></html>
+        `;
+      }
+
+      win.document.write(htmlContent);
+      win.document.close();
+      closeShareModal();
+    }
+
+    function execShareWhatsApp() {
+      if (!activeShareData) return;
+      let msg = "";
+      if (activeShareData.mod === 'mod1') {
+        const d = activeShareData.data;
+        msg = `*REPORTE MANTENIMIENTO GG*\nOT: ${d.ot}\nUbicación: ${d.ubicacion}\nPrioridad: ${d.prioridad}\nHallazgo: ${d.hallazgo}\nEstado: ${d.estado}`;
+      } else {
+        const d = activeShareData.data;
+        msg = `*REPORTE GUARDIA GIMSA*\nFecha: ${d.fecha}\nCoordinador: ${d.coordinador}\nActividades: ${(d.actividades||[]).length} registradas.`;
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      closeShareModal();
+    }
+
+    function execShareEmail() {
+      if (!activeShareData) return;
+      let dest = "", subject = "", body = "";
+      if (activeShareData.mod === 'mod1') {
+        const d = activeShareData.data;
+        dest = global_settings.m1_email || "";
+        subject = `Reporte Mantenimiento GG - ${d.ot} - ${d.ubicacion}`;
+        body = `Detalles del reporte:\nOT: ${d.ot}\nHallazgo: ${d.hallazgo}\nUbicación: ${d.ubicacion}\nEstado: ${d.estado}`;
+      } else {
+        const d = activeShareData.data;
+        dest = global_settings.m2_email || "";
+        subject = `Reporte Guardia Fin de Semana - ${d.fecha}`;
+        body = `Reporte de Guardia GIMSA\nFecha: ${d.fecha}\nCoordinador: ${d.coordinador}\nActividades procesadas con éxito.`;
+      }
+      window.location.href = `mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      closeShareModal();
+    }
+
+    /* RESPALDO GLOBAL */
+    function exportGlobalBackup() {
+      const globalData = {
+        app: "SistemaUnificadoMantenimiento",
+        version: "2.0",
+        exportDate: new Date().toISOString(),
+        mod1_reports: m1_reports,
+        mod2_reports: m2_reports,
+        settings: global_settings
+      };
+
+      const blob = new Blob([JSON.stringify(globalData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Respaldo_Global_Mantenimiento_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast("💾 Respaldo global descargado con éxito");
+    }
+
+    function importGlobalBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.mod1_reports && data.mod2_reports) {
+            if (confirm("¿Deseas reemplazar todos los datos actuales con el respaldo global importado?")) {
+              m1_reports = data.mod1_reports;
+              m2_reports = data.mod2_reports;
+              if (data.settings) global_settings = data.settings;
+
+              localStorage.setItem(KEY_M1, JSON.stringify(m1_reports));
+              localStorage.setItem(KEY_M2, JSON.stringify(m2_reports));
+              localStorage.setItem(KEY_CFG, JSON.stringify(global_settings));
+
+              toast("✅ Respaldo global restaurado correctamente");
+              goGlobalHome();
+            }
+          } else {
+            toast("❌ Formato de archivo de respaldo no válido");
+          }
+        } catch (err) {
+          toast("❌ Error al procesar el archivo JSON");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    /* INICIALIZACIÓN */
+    goGlobalHome();
+  </script>
+</body>
+</html>
