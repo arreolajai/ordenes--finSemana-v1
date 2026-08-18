@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mantenimiento">
-  <title>Mantenimiento Orden de Trabajo y de Fin de Semana</title>
+  <title>Sistema Unificado de Mantenimiento</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -193,7 +193,7 @@
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .actions .btn { flex: 1; min-width: 120px; }
 
-    /* FOTOGRAFÍAS */
+    /* FOTOGRAFÍAS Y PREVISUALIZACIÓN */
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 8px; }
     .photo-box {
       position: relative;
@@ -346,13 +346,13 @@
         <div class="module-card gg" onclick="openModule('mod1')">
           <div class="icon">⚙️</div>
           <h2>Mantenimiento General GG</h2>
-          <p>Registro de fallas y órdenes de trabajo.</p>
+          <p>Registro de fallas, inspecciones multimedia (fotos/cámara/galería) y órdenes de trabajo.</p>
         </div>
 
         <div class="module-card gimsa" onclick="openModule('mod2')">
           <div class="icon">📋</div>
-          <h2>Ordenes Fin de Semana</h2>
-          <p>Crear ordenes de trabajo de fin de semana.</p>
+          <h2>Guardia Fin de Semana GIMSA</h2>
+          <p>Reportes de guardia estructurados, control de actividades, horas-hombre y personal de fin de semana.</p>
         </div>
       </div>
 
@@ -686,6 +686,40 @@
       }
     }
 
+    /* COMPRESIÓN DE IMÁGENES AUTOMÁTICA */
+    function compressImage(file, maxWidth, maxHeight, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     /* NAVEGACIÓN Y RUTEO */
     function goGlobalHome() {
       currentModule = null;
@@ -773,12 +807,13 @@
     function m1_handlePhoto(input) {
       const file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        m1_tempPhotos.push(e.target.result);
+      
+      toast("⏳ Procesando imagen...");
+      compressImage(file, 1024, 1024, 0.7, function(base64Image) {
+        m1_tempPhotos.push(base64Image);
         m1_renderPhotos();
-      };
-      reader.readAsDataURL(file);
+        toast("✅ Foto agregada correctamente");
+      });
       input.value = "";
     }
 
@@ -939,13 +974,15 @@
     function m2_loadActPhoto(input) {
       const file = input.files[0];
       if (!file) return;
-      const r = new FileReader();
-      r.onload = e => {
+
+      toast("⏳ Procesando imagen...");
+      compressImage(file, 1024, 1024, 0.7, function(base64Image) {
         const img = input.parentElement.parentElement.querySelector(".photo-prev");
-        img.src = e.target.result;
+        img.src = base64Image;
         img.style.display = "block";
-      };
-      r.readAsDataURL(file);
+        toast("✅ Foto adjuntada");
+      });
+      input.value = "";
     }
 
     function m2_addPersona(dia, val = "") {
